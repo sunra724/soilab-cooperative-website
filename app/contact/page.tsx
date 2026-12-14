@@ -8,6 +8,7 @@ import { ContactForm } from "@/components/contact-form"
 import { pageMetadata } from "@/lib/site"
 import { CooperationGuide } from "@/components/cooperation-guide"
 import { ProfileDownload } from "@/components/profile-download"
+import { projects } from "@/lib/project-records"
 
 export const metadata: Metadata = pageMetadata("/contact", "사업·협업 문의", "리빙랩 운영, 청년정책·청년지원사업, 거버넌스 설계와 AI 활용 등 협동조합 소이랩의 사업·교육·협업을 문의하세요. 온라인 문의, 전화, 이메일로 상담할 수 있습니다.")
 
@@ -39,31 +40,36 @@ const contactItems = [
   },
 ]
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: {
+  searchParams: Promise<{ project?: string | string[] }>
+}) {
+  const { project } = await searchParams
+  const selected = projects.find(item => item.id === project)
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <section className="bg-primary py-16 text-primary-foreground lg:py-24">
+        <section className="bg-primary py-8 text-primary-foreground sm:py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl">
               <p className="mb-3 text-sm font-semibold tracking-[0.18em] text-primary-foreground/85">
                 CONTACT SOILAB
               </p>
-              <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">
+              <h1 className="break-keep font-serif text-3xl font-bold tracking-tight sm:text-5xl">
                 함께 만들 변화를 이야기해 주세요
               </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">
-                리빙랩 운영과 청년정책·청년지원사업, 거버넌스 설계와 AI 활용 등
-                현장의 변화를 위한 사업·교육·협업 문의를 기다립니다.
+              <p className="mt-4 max-w-2xl break-keep leading-relaxed text-primary-foreground/90 sm:text-lg">
+                리빙랩, 청년지원사업, AI 활용 등 사업 기획부터 현장 운영까지 소이랩과 상의하세요.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="py-16 lg:py-24">
+        <section className="py-7 sm:py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
-            <div className="mb-12"><ContactForm /></div>
+            <div className="mb-12">
+              <ContactForm key={selected?.id ?? "general"} projectTitle={selected?.title} />
+            </div>
             <div className="grid gap-6 md:grid-cols-3">
               {contactItems.map((item) => (
                 <a

@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -106,7 +108,7 @@ export function ProjectList() {
                     발주처: {project.client}
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex flex-1 flex-col">
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     {project.description}
                   </p>
@@ -121,6 +123,16 @@ export function ProjectList() {
                     </span>
                   </div>
                   {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">수행 과정·근거 자료<ExternalLink className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (새 창)</span></a>}
+                  <div className="mt-auto pt-5">
+                    <Link
+                      href={`/contact?project=${project.id}#inquiry`}
+                      aria-label={`${project.title} 사업 문의하기`}
+                      prefetch={false}
+                      className="flex min-h-11 items-center justify-between gap-3 border-t border-primary/15 pt-2 text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      이 사업 문의하기 <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </CardContent>
               </Card>
             )

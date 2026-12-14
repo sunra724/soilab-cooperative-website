@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
-import { GoogleAnalytics } from '@next/third-parties/google'
 import './globals.css'
 import './fonts.css'
 import { siteGraph } from '@/lib/site'
 import { InteractionAnalytics } from '@/components/interaction-analytics'
 
 const siteUrl = 'https://www.soilabcoop.kr'
+const homeTitle = '협동조합 소이랩 | 대구 리빙랩 운영·청년지원사업 기획'
+const homeDescription = '대구의 사회적기업 협동조합 소이랩은 시민과 함께 리빙랩을 운영하고 청년의 일상 회복과 자립을 돕는 사업을 기획합니다. 수행 사례와 기관소개서를 보고 사업 협업을 문의하세요.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -16,10 +17,10 @@ export const metadata: Metadata = {
     },
   },
   title: {
-    default: '협동조합 소이랩 | AI와 현장을 연결하는 사회혁신',
+    default: homeTitle,
     template: '%s | 협동조합 소이랩',
   },
-  description: '리빙랩 운영과 청년정책·청년지원사업을 중심으로 지역의 변화를 만드는 협동조합 소이랩. 민관학 거버넌스와 AI·데이터 활용 역량으로 기획부터 실증, 성과까지 연결합니다.',
+  description: homeDescription,
   applicationName: '협동조합 소이랩',
   keywords: ['협동조합 소이랩', '리빙랩 운영', '청년정책', '청년지원사업', '고립은둔청년', '거버넌스', 'AI 활용', '사회혁신', 'AI 사회혁신', 'SOILAB 2030', '필란트로피', 'ESG 컨설팅', '인지건강디자인', '대구'],
   alternates: {
@@ -31,13 +32,13 @@ export const metadata: Metadata = {
     locale: 'ko_KR',
     url: siteUrl,
     siteName: '협동조합 소이랩',
-    title: '협동조합 소이랩 | AI와 현장을 연결하는 사회혁신',
-    description: '리빙랩 운영과 청년정책·청년지원사업을 중심으로, 민관학 거버넌스와 AI·데이터 활용을 통해 지역의 변화를 만드는 협동조합입니다.',
+    title: homeTitle,
+    description: homeDescription,
   },
   twitter: {
     card: 'summary_large_image',
-    title: '협동조합 소이랩 | AI와 현장을 연결하는 사회혁신',
-    description: 'SOILAB 2030: AI와 리빙랩으로 사회문제의 해결모델을 검증하고 확산합니다.',
+    title: homeTitle,
+    description: homeDescription,
   },
   icons: {
     icon: [
@@ -77,9 +78,6 @@ export default function RootLayout({
         {children}
         <InteractionAnalytics />
         {process.env.NODE_ENV === 'production' && <Analytics />}
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-        )}
       </body>
     </html>
   )

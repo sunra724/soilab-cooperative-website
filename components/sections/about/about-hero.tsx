@@ -1,4 +1,7 @@
 import { ProfileDownload } from "@/components/profile-download"
+import { Button } from "@/components/ui/button"
+import { ArrowRight } from "lucide-react"
+import Link from "next/link"
 
 export function AboutHero() {
   return (
@@ -15,7 +18,12 @@ export function AboutHero() {
             협동조합 소이랩은 대구를 기반으로 사회문제 해결과
             지역 발전을 위해 활동하는 협동조합·사회적기업입니다.
           </p>
-          <div className="mt-7"><ProfileDownload /></div>
+          <div className="mx-auto mt-7 flex max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+            <ProfileDownload />
+            <Button asChild className="min-h-11">
+              <Link href="/contact#inquiry">사업·협업 문의하기 <ArrowRight aria-hidden="true" /></Link>
+            </Button>
+          </div>
         </div>
       </div>
 
