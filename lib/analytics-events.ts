@@ -1,3 +1,25 @@
+// The public GA ID can also be present in a preview build.
+export function isPublicSite(origin: string, environment: string) {
+  return environment === "production" && origin === "https://www.soilabcoop.kr"
+}
+
+export function inquiryFailure(status: number) {
+  if (status === 429) return "rate_limit"
+  if (status === 503) return "unavailable"
+  if (status === 502) return "delivery"
+  if (status >= 400 && status < 500) return "rejected"
+  return "unexpected_response"
+}
+
+export type InquiryError = ReturnType<typeof inquiryFailure> | "validation" | "network" | "timeout"
+
+export function inquiryEvent(action: "start" | "success" | InquiryError) {
+  const params = { form_name: "business_inquiry" }
+  if (action === "success") return { name: "generate_lead", params }
+  if (action === "start") return { name: "inquiry_start", params }
+  return { name: "inquiry_error", params: { ...params, error_type: action } }
+}
+
 export function linkInteraction(href: string, base: string, placement: string) {
   const context = { placement: ["header", "main", "footer"].includes(placement) ? placement : "other" }
   if (href.startsWith("tel:")) return { name: "contact_click", params: { ...context, contact_method: "phone" } }

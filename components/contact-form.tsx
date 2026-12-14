@@ -2,26 +2,44 @@
 
 import { useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
-import { sendGAEvent } from "@next/third-parties/google"
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
+import { ArrowRight, CheckCircle2, Loader2, Phone, Mail } from "lucide-react"
+import { trackInquiry } from "@/components/interaction-analytics"
+import { inquiryFailure } from "@/lib/analytics-events"
 import { Button } from "@/components/ui/button"
 import { inquiryPrivacy } from "@/lib/inquiry-privacy.mjs"
 
 const fieldClass = "mt-2 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
 
-export function ContactForm() {
+export function ContactForm({ projectTitle }: { projectTitle?: string }) {
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState("")
   const [reference, setReference] = useState("")
   const submissionId = useRef<string | null>(null)
   const statusRef = useRef<HTMLDivElement>(null)
+  const started = useRef(false)
+
+  function recordStart(event: FormEvent<HTMLFormElement>) {
+    if (started.current || !(event.target instanceof HTMLElement) || event.target.getAttribute("name") === "website") return
+    started.current = true
+    trackInquiry("start")
+  }
+
+  function recordInvalid(event: FormEvent<HTMLFormElement>) {
+    // A single submit attempt can fire an invalid event for every required field.
+    if (event.target === event.currentTarget.querySelector("input:invalid, select:invalid, textarea:invalid")) {
+      trackInquiry("validation")
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
     const form = event.currentTarget
     const values = new FormData(form)
+    const topic = projectTitle && values.has("includeProject")
+      ? `${values.get("topic")} · ${projectTitle}`
+      : values.get("topic")
     submissionId.current ||= crypto.randomUUID()
     setPending(true)
     setError("")
@@ -29,18 +47,20 @@ export function ContactForm() {
       const response = await fetch("/api/contact", {
         signal: AbortSignal.timeout(20_000),
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: values.get("name"), email: values.get("email"), topic: values.get("topic"), message: values.get("message"), consent: values.get("consent") === "on", consentVersion: inquiryPrivacy.version, website: values.get("website") || "", submissionId: submissionId.current }),
+        body: JSON.stringify({ name: values.get("name"), email: values.get("email"), topic, message: values.get("message"), consent: values.get("consent") === "on", consentVersion: inquiryPrivacy.version, website: values.get("website") || "", submissionId: submissionId.current }),
       })
       const result = await response.json().catch(() => null)
       if (!response.ok || result?.ok !== true) {
+        trackInquiry(inquiryFailure(response.status))
         setError(typeof result?.error === "string" ? result.error : "접수 결과를 확인하지 못했습니다. 잠시 후 다시 시도하거나 전화·이메일로 문의해 주세요.")
         return
       }
       form.reset()
       setReference(typeof result.reference === "string" ? result.reference : "")
       setSent(true)
-      if (process.env.NEXT_PUBLIC_GA_ID) sendGAEvent("event", "generate_lead", { form_name: "business_inquiry" })
-    } catch {
+      trackInquiry("success")
+    } catch (reason) {
+      trackInquiry(reason instanceof DOMException && reason.name === "TimeoutError" ? "timeout" : "network")
       setError("연결이 원활하지 않습니다. 잠시 후 다시 시도하거나 전화·이메일로 문의해 주세요.")
     } finally {
       setPending(false)
@@ -51,15 +71,29 @@ export function ContactForm() {
   return (
     <section id="inquiry" aria-labelledby="inquiry-title" className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 sm:p-10">
       <p className="text-xs font-semibold tracking-[0.16em] text-primary">BUSINESS INQUIRY</p>
-      <h2 id="inquiry-title" className="mt-3 font-serif text-2xl font-bold sm:text-3xl">사업·협업 문의를 남겨주세요</h2>
-      <p className="mt-4 text-sm leading-7 text-muted-foreground">진행하려는 사업과 필요한 지원을 알려주시면, 입력하신 이메일로 담당자가 회신드립니다.</p>
+      <h2 id="inquiry-title" className="mt-3 font-serif text-2xl font-bold sm:text-3xl">사업·협업 문의</h2>
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+        <Button asChild className="min-h-12 px-2">
+          <a href="tel:053-941-9003"><Phone aria-hidden="true" />전화하기<span className="sr-only"> 053-941-9003</span></a>
+        </Button>
+        <Button asChild variant="outline" className="min-h-12 px-2 text-primary">
+          <a href="mailto:soilabcoop@gmail.com"><Mail aria-hidden="true" />이메일<span className="sr-only"> 보내기 soilabcoop@gmail.com</span></a>
+        </Button>
+      </div>
+      <p className="mt-4 break-keep text-sm leading-6 text-muted-foreground">아래 양식으로 문의하시면 이메일로 답변드립니다. 자료를 첨부하려면 이메일을 이용해 주세요.</p>
       <div ref={statusRef} tabIndex={-1} aria-live="polite" className="outline-none">
         {sent && <div role="status" className="mt-8 rounded-xl bg-primary/5 p-6"><CheckCircle2 className="h-7 w-7 text-primary" aria-hidden="true" /><h3 className="mt-3 text-lg font-bold">문의가 접수되었습니다</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">담당자가 내용을 확인한 뒤 입력하신 이메일로 연락드리겠습니다.</p>{reference && <p className="mt-3 break-all text-xs leading-6 text-muted-foreground">접수번호: {reference}</p>}</div>}
         {error && <p role="alert" className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 text-destructive">{error}</p>}
       </div>
-      {!sent && <form onSubmit={submit} className="mt-8 space-y-6" aria-busy={pending}>
+      {!sent && <form onSubmit={submit} onChange={recordStart} onInvalid={recordInvalid} className="mt-6 space-y-6" aria-busy={pending}>
         <fieldset disabled={pending} className="grid gap-6 sm:grid-cols-2">
           <legend className="sr-only">문의자 정보</legend>
+          {projectTitle && (
+            <label className="flex items-start gap-3 rounded-lg bg-primary/5 p-4 text-sm text-primary sm:col-span-2">
+              <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" name="includeProject" defaultChecked />
+              <span>문의에 이 사례 포함하기<strong className="mt-1 block break-keep">{projectTitle}</strong></span>
+            </label>
+          )}
           <label className="text-sm font-semibold">기관·담당자명 <span className="font-normal text-muted-foreground">(필수)</span><input name="name" autoComplete="organization" required maxLength={100} className={fieldClass} placeholder="기관명 또는 담당자명" /></label>
           <label className="text-sm font-semibold">회신받을 이메일 <span className="font-normal text-muted-foreground">(필수)</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} className={fieldClass} placeholder="이메일 주소" /></label>
           <label className="text-sm font-semibold sm:col-span-2">문의 분야 <span className="font-normal text-muted-foreground">(필수)</span><select name="topic" required defaultValue="" className={fieldClass}><option value="" disabled>문의할 분야를 선택해 주세요</option>{["리빙랩 운영", "청년정책·청년지원사업", "AI·데이터 활용", "기타 사업·교육·협업"].map(topic => <option key={topic}>{topic}</option>)}</select></label>

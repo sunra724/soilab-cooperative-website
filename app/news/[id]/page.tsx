@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { NotionContent } from "@/components/sections/news/notion-content"
 import { getNewsDetail } from "@/lib/notion"
-import { getNewsDetailHref } from "@/lib/news"
+import { getNewsDetailHref, newsDescription } from "@/lib/news"
 import { articleMetadata, articleJsonLd } from "@/lib/article-seo"
 
 interface NewsDetailPageProps {
@@ -27,21 +27,6 @@ export const revalidate = 60
 // Opt dynamic IDs into ISR; revalidate alone does not cache unknown paths.
 export async function generateStaticParams() {
   return []
-}
-
-function toPlainText(markdown: string): string {
-  return markdown
-    .replace(/<[^>]+>/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_~`|=-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-}
-
-function getDescription(description: string, markdown: string): string {
-  const value = description || toPlainText(markdown)
-  return value.slice(0, 160)
 }
 
 function toIsoDate(date: string): string | undefined {
@@ -62,7 +47,7 @@ export async function generateMetadata({
     }
   }
 
-  const description = getDescription(detail.description, detail.markdown)
+  const description = newsDescription(detail)
   const canonical = getNewsDetailHref(detail.id)
   return articleMetadata({ path: canonical, title: detail.title, description, image: detail.coverImage || undefined, publishedAt: detail.kind === "announcement" ? detail.date : undefined, modifiedAt: detail.lastEditedTime })
 }
@@ -86,7 +71,7 @@ export default async function NewsDetailPage({
       <Header />
 
       <article>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ path: getNewsDetailHref(detail.id), title: detail.title, description: getDescription(detail.description, detail.markdown), image: detail.coverImage || undefined, publishedAt: detail.kind === "announcement" ? detail.date : undefined, modifiedAt: detail.lastEditedTime, citations: detail.kind === "announcement" && detail.externalUrl ? [detail.externalUrl] : [] })).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ path: getNewsDetailHref(detail.id), title: detail.title, description: newsDescription(detail), image: detail.coverImage || undefined, publishedAt: detail.kind === "announcement" ? detail.date : undefined, modifiedAt: detail.lastEditedTime, citations: detail.kind === "announcement" && detail.externalUrl ? [detail.externalUrl] : [] })).replace(/</g, "\\u003c") }} />
         <header className="relative overflow-hidden bg-primary py-14 text-primary-foreground lg:py-20">
           <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5" />
           <div className="relative mx-auto max-w-4xl px-4 lg:px-8">

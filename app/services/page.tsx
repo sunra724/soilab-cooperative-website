@@ -10,7 +10,7 @@ import { SpecialistServices } from "@/components/sections/services/specialist-se
 import { ServicesCTA } from "@/components/sections/services/services-cta"
 import { pageMetadata } from "@/lib/site"
 
-export const metadata: Metadata = pageMetadata("/services", "사업소개", "소이랩의 주력사업인 리빙랩 운영과 청년정책·청년지원사업을 소개합니다. 고립·은둔청년 지원, 남구 청년지원사업부터 민관학 거버넌스, AI·AX 활용과 실제 수행 사례까지 확인하세요.")
+export const metadata: Metadata = pageMetadata("/services", "리빙랩 운영과 청년정책·청년지원사업", "대구 고립·은둔청년 지원과 남구 청년지원사업, 시민 참여 리빙랩과 스마트시티 실증 사례를 살펴보고 기관에 필요한 사업을 문의하세요.")
 
 export default function ServicesPage() {
   return (
