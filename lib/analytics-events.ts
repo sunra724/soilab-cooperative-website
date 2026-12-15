@@ -26,6 +26,9 @@ export function linkInteraction(href: string, base: string, placement: string) {
   if (href.startsWith("mailto:")) return { name: "contact_click", params: { ...context, contact_method: "email" } }
   let url: URL
   try { url = new URL(href, base) } catch { return null }
+  if (url.origin === "https://radar.soilabcoop.kr" && url.pathname === "/") {
+    return { name: "policy_radar_click", params: context }
+  }
   if (url.origin === new URL(base).origin && url.pathname === "/contact") return { name: "contact_open", params: context }
   if (url.origin === new URL(base).origin && url.pathname === "/downloads/soilab-profile.pdf") return { name: "profile_download", params: { ...context, file_name: "soilab-profile.pdf", file_extension: "pdf" } }
   if (url.protocol === "https:" && url.hostname === "lab.soilabcoop.kr" && /^\/cases\/[a-z0-9-]+$/.test(url.pathname)) {

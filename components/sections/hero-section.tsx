@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react"
 
 export function HeroSection() {
   return (
@@ -18,7 +18,7 @@ export function HeroSection() {
             시민·행정·기업의 협력에 AI와 데이터를 더해
             현장의 문제 해결과 성과 기록을 연결합니다.
           </p>
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Button size="lg" asChild>
               <Link href="/contact#inquiry">
                 사업·협업 문의
@@ -29,6 +29,14 @@ export function HeroSection() {
               <Link href="#cases">수행 사례 보기</Link>
             </Button>
           </div>
+          <a
+            href="https://radar.soilabcoop.kr/?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=policy_radar_home"
+            className="group mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md px-1 text-left text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2"
+          >
+            <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+            <span className="break-keep"><strong>정책레이더</strong>에서 지원사업과 공모 마감일 보기</span>
+            <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+          </a>
         </div>
       </div>
 
