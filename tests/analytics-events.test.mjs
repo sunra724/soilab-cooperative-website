@@ -3,6 +3,14 @@ import test from 'node:test'
 import { linkInteraction } from '../lib/analytics-events.ts'
 
 const base='https://www.soilabcoop.kr'
+test('the policy radar link tracks its placement without forwarding URL parameters',()=>{
+  const dest='https://radar.soilabcoop.kr'
+  assert.deepEqual(linkInteraction(dest+'/?utm_source=site&email=private',base,'main'),
+    {name:'policy_radar_click',params:{placement:'main'}})
+  for (const url of [dest+'/insights',dest+'.example.org/',dest.replace('https:', 'http:')]) {
+    assert.equal(linkInteraction(url,base,'main'),null)
+  }
+})
 test('contact metrics distinguish intent without copying phone, email or private query data',()=>{
   assert.deepEqual(linkInteraction('tel:053-941-9003',base,'footer'),{name:'contact_click',params:{placement:'footer',contact_method:'phone'}})
   const event=linkInteraction('mailto:person@example.com?body=private-message',base,'main')
