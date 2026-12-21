@@ -6,11 +6,14 @@ import { ArrowRight, CheckCircle2, Loader2, Phone, Mail } from "lucide-react"
 import { trackInquiry } from "@/components/interaction-analytics"
 import { inquiryFailure } from "@/lib/analytics-events"
 import { Button } from "@/components/ui/button"
+import { businessTopics, salesTopic } from "@/lib/inquiry-options.mjs"
 import { inquiryPrivacy } from "@/lib/inquiry-privacy.mjs"
 
 const fieldClass = "mt-2 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
 
 export function ContactForm({ projectTitle }: { projectTitle?: string }) {
+  const [topic, setTopic] = useState("")
+  const sales = topic === salesTopic
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState("")
@@ -20,7 +23,7 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
   const started = useRef(false)
 
   function recordStart(event: FormEvent<HTMLFormElement>) {
-    if (started.current || !(event.target instanceof HTMLElement) || event.target.getAttribute("name") === "website") return
+    if ((event.target instanceof HTMLSelectElement && event.target.value === salesTopic) || started.current || !(event.target instanceof HTMLElement) || event.target.getAttribute("name") === "website") return
     started.current = true
     trackInquiry("start")
   }
@@ -34,12 +37,10 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending) return
+    if (pending || sales) return
     const form = event.currentTarget
     const values = new FormData(form)
-    const topic = projectTitle && values.has("includeProject")
-      ? `${values.get("topic")} · ${projectTitle}`
-      : values.get("topic")
+    const project = values.has("includeProject") ? projectTitle : undefined
     submissionId.current ||= crypto.randomUUID()
     setPending(true)
     setError("")
@@ -47,7 +48,13 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
       const response = await fetch("/api/contact", {
         signal: AbortSignal.timeout(20_000),
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: values.get("name"), email: values.get("email"), topic, message: values.get("message"), consent: values.get("consent") === "on", consentVersion: inquiryPrivacy.version, website: values.get("website") || "", submissionId: submissionId.current }),
+        body: JSON.stringify({
+          name: values.get("name"), email: values.get("email"), topic, project,
+          message: values.get("message"), role: values.get("role"),
+          schedule: values.get("schedule"), budget: values.get("budget"),
+          consent: values.get("consent") === "on", consentVersion: inquiryPrivacy.version,
+          website: values.get("website") || "", submissionId: submissionId.current,
+        }),
       })
       const result = await response.json().catch(() => null)
       if (!response.ok || result?.ok !== true) {
@@ -72,6 +79,8 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
     <section id="inquiry" aria-labelledby="inquiry-title" className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 sm:p-10">
       <p className="text-xs font-semibold tracking-[0.16em] text-primary">BUSINESS INQUIRY</p>
       <h2 id="inquiry-title" className="mt-3 font-serif text-2xl font-bold sm:text-3xl">사업·협업 문의</h2>
+      <p className="mt-3 break-keep text-sm leading-6">소이랩에 맡기고 싶은 일이나 함께 해결할 문제를 알려주세요.</p>
+      <p className="mt-2 break-keep rounded-lg bg-secondary/50 px-4 py-3 text-sm leading-6">자사 상품·서비스 판매, 광고, 마케팅 대행 등 영업 목적의 제안은 검토하지 않습니다.</p>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:gap-3">
         <Button asChild className="min-h-12 px-2">
           <a href="tel:053-941-9003"><Phone aria-hidden="true" />전화하기<span className="sr-only"> 053-941-9003</span></a>
@@ -86,7 +95,16 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
         {error && <p role="alert" className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm leading-6 text-destructive">{error}</p>}
       </div>
       {!sent && <form onSubmit={submit} onChange={recordStart} onInvalid={recordInvalid} className="mt-6 space-y-6" aria-busy={pending}>
-        <fieldset disabled={pending} className="grid gap-6 sm:grid-cols-2">
+        <label className="block text-sm font-semibold">문의 유형 <span className="font-normal text-muted-foreground">(필수)</span>
+          <select name="topic" required disabled={pending} className={fieldClass} value={topic}
+            onChange={event => { setTopic(event.target.value); setError("") }}>
+            <option value="" disabled>어떤 일을 함께할까요?</option>
+            {businessTopics.map(item => <option key={item}>{item}</option>)}
+            <option>{salesTopic}</option>
+          </select>
+        </label>
+        {sales && <p role="status" className="rounded-lg border border-border p-4 text-sm leading-6">판매·홍보 제안은 이 양식으로 접수할 수 없습니다. 사업을 의뢰하실 경우 해당 문의 유형을 선택해 주세요.</p>}
+        <fieldset disabled={pending || sales} className={sales ? "hidden" : "grid min-w-0 gap-6 sm:grid-cols-2"}>
           <legend className="sr-only">문의자 정보</legend>
           {projectTitle && (
             <label className="flex items-start gap-3 rounded-lg bg-primary/5 p-4 text-sm text-primary sm:col-span-2">
@@ -96,8 +114,18 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
           )}
           <label className="text-sm font-semibold">기관·담당자명 <span className="font-normal text-muted-foreground">(필수)</span><input name="name" autoComplete="organization" required maxLength={100} className={fieldClass} placeholder="기관명 또는 담당자명" /></label>
           <label className="text-sm font-semibold">회신받을 이메일 <span className="font-normal text-muted-foreground">(필수)</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} className={fieldClass} placeholder="이메일 주소" /></label>
-          <label className="text-sm font-semibold sm:col-span-2">문의 분야 <span className="font-normal text-muted-foreground">(필수)</span><select name="topic" required defaultValue="" className={fieldClass}><option value="" disabled>문의할 분야를 선택해 주세요</option>{["리빙랩 운영", "청년정책·청년지원사업", "AI·데이터 활용", "기타 사업·교육·협업"].map(topic => <option key={topic}>{topic}</option>)}</select></label>
-          <label className="text-sm font-semibold sm:col-span-2">문의 내용 <span className="font-normal text-muted-foreground">(필수)</span><textarea name="message" required minLength={10} maxLength={4000} rows={6} className={fieldClass} placeholder="사업 대상과 지역, 예상 일정, 함께 논의할 내용을 알려주세요. (10자 이상)" /></label>
+          <label className="text-sm font-semibold sm:col-span-2">추진할 사업 또는 해결하려는 문제 (필수)
+            <textarea name="message" required minLength={10} maxLength={4000} rows={4} className={fieldClass} placeholder="예) 대구에서 청년의 지역 정착을 돕는 프로그램을 준비 중입니다. (10자 이상)" />
+          </label>
+          <label className="text-sm font-semibold sm:col-span-2">소이랩에 요청하는 역할 (필수)
+            <input name="role" required minLength={2} maxLength={200} pattern=".*\S.*" className={fieldClass} placeholder="예) 참여자 인터뷰와 워크숍 기획·진행" />
+          </label>
+          <label className="text-sm font-semibold">예상 추진 시기 (필수)
+            <input name="schedule" required maxLength={100} pattern=".*\S.*" className={fieldClass} placeholder="예) 내년 상반기 또는 미정" />
+          </label>
+          <label className="text-sm font-semibold">예상 사업 예산 <span className="font-normal text-muted-foreground">(선택)</span>
+            <input name="budget" maxLength={100} className={fieldClass} placeholder="예) 2천만 원 내외" />
+          </label>
           <div className="hidden" aria-hidden="true"><label>웹사이트<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <div className="rounded-lg bg-secondary/40 p-4 text-sm leading-7 text-muted-foreground sm:col-span-2">
             <p>문의 내용은 담당자에게 이메일로 전달됩니다. 주민등록번호·건강정보 등 민감한 개인정보는 적지 말아주세요.</p>
@@ -110,7 +138,7 @@ export function ContactForm({ projectTitle }: { projectTitle?: string }) {
             <label className="mt-3 flex items-start gap-3 font-medium text-foreground"><input name="consent" type="checkbox" required className="mt-1.5 h-4 w-4 shrink-0 accent-primary" /><span>문의메일 처리에 필요한 정보의 수집·이용에 동의합니다. (필수)</span></label>
           </div>
         </fieldset>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs leading-6 text-muted-foreground">바로 상담이 필요하시면 <a href="tel:053-941-9003" className="font-semibold text-primary underline underline-offset-4">053-941-9003</a>으로 연락해 주세요.</p><Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">{pending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />접수 중</> : <>문의 보내기<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></>}</Button></div>
+        {!sales && <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs leading-6 text-muted-foreground">바로 상담이 필요하시면 <a href="tel:053-941-9003" className="font-semibold text-primary underline underline-offset-4">053-941-9003</a>으로 연락해 주세요.</p><Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">{pending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />접수 중</> : <>문의 보내기<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></>}</Button></div>}
         <noscript><p>온라인 문의에는 자바스크립트가 필요합니다. 전화 또는 soilabcoop@gmail.com으로 문의해 주세요.</p></noscript>
       </form>}
     </section>

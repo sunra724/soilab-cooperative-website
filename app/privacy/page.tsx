@@ -21,7 +21,7 @@ export default function InquiryPrivacyPage() {
           <p className="text-xs font-semibold tracking-[0.16em] text-primary-foreground/85">INQUIRY EMAIL</p>
           <h1 className="mt-4 break-keep font-serif text-3xl font-bold sm:text-4xl">문의메일 개인정보 안내</h1>
           <p className="mt-5 max-w-2xl break-keep text-sm leading-7 text-primary-foreground/85">이 안내는 홈페이지 문의폼과 대표 이메일로 접수하는 사업·교육·협업 문의에 적용됩니다. 현재 홈페이지는 회원가입이나 회원명부를 운영하지 않습니다.</p>
-          <p className="mt-5 text-xs text-primary-foreground/85">시행일: <time dateTime="2026-11-04">2026년 11월 4일</time></p>
+          <p className="mt-5 text-xs text-primary-foreground/85">시행일: <time dateTime="2026-11-04">2026년 11월 4일</time> · 문의 항목 안내 보완 <time dateTime="2026-12-21">2026년 12월 21일</time></p>
         </div>
       </section>
 

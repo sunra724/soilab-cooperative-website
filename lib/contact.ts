@@ -1,11 +1,17 @@
 import { createHash, createHmac } from "node:crypto"
 import { z } from "zod"
 import { inquiryPrivacy } from "./inquiry-privacy.mjs"
+import { businessTopics } from "./inquiry-options.mjs"
 
+const oneLine = (max: number) => z.string().trim().max(max).regex(/^[^\r\n]*$/)
 const inputSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(254),
-  topic: z.string().trim().min(1).max(80).regex(/^[^\r\n]+$/),
+  topic: z.string().refine(value => businessTopics.includes(value)),
+  project: oneLine(300).optional(),
+  role: oneLine(200).min(2),
+  schedule: oneLine(100).min(1),
+  budget: oneLine(100).optional(),
   message: z.string().trim().min(10).max(4000),
   consent: z.literal(true),
   consentVersion: z.literal(inquiryPrivacy.version),
@@ -45,7 +51,7 @@ export async function handleContact(request: Request, { env = process.env, fetch
 
   if (input && typeof input === "object" && (!('consentVersion' in input) || input.consentVersion !== inquiryPrivacy.version)) return result(400, { error: "문의메일 정보 이용 안내가 업데이트되었습니다. 페이지를 새로고침한 뒤 내용을 확인하고 다시 접수해 주세요." })
   const parsed = inputSchema.safeParse(input)
-  if (!parsed.success) return result(400, { error: "연락처와 문의 내용을 확인하고 개인정보 이용에 동의해 주세요." })
+  if (!parsed.success) return result(400, { error: "문의 유형, 사업 내용, 소이랩의 역할과 추진 시기를 확인해 주세요. 연락처와 필수 동의도 필요합니다." })
   const data = parsed.data
   if (data.website) return result(400, { error: "문의 내용을 확인해 주세요." })
 
@@ -64,13 +70,25 @@ export async function handleContact(request: Request, { env = process.env, fetch
     requests.set(key, [...recent, time])
   }
 
-  const text = [`접수번호: ${data.submissionId}`, `문의 정보 수집·이용 동의: 확인 (${data.consentVersion})`, `보유·이용: ${inquiryPrivacy.retention}`, `기관·담당자: ${data.name}`, `회신 이메일: ${data.email}`, `문의 분야: ${data.topic}`, "", data.message].join("\n")
+  const text = [
+    `접수번호: ${data.submissionId}`,
+    `문의 정보 수집·이용 동의: 확인 (${data.consentVersion})`,
+    `보유·이용: ${inquiryPrivacy.retention}`,
+    `기관·담당자: ${data.name}`,
+    `회신 이메일: ${data.email}`,
+    `문의 유형: ${data.topic}`,
+    ...(data.project ? [`참고 사례: ${data.project}`] : []),
+    `소이랩에 요청하는 역할: ${data.role}`,
+    `예상 추진 시기: ${data.schedule}`,
+    ...(data.budget ? [`예상 사업 예산: ${data.budget}`] : []),
+    "", "사업 또는 해결하려는 문제", data.message,
+  ].join("\n")
   const fingerprint = createHash("sha256").update(text).digest("hex").slice(0, 32)
   try {
     const response = await fetcher("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `contact/${data.submissionId}/${fingerprint}` },
-      body: JSON.stringify({ from, to: [to], reply_to: data.email, subject: `[소이랩 홈페이지] ${data.topic} 문의`, text }),
+      body: JSON.stringify({ from, to: [to], reply_to: data.email, subject: `[소이랩 홈페이지] ${data.topic}`, text }),
       signal: AbortSignal.timeout(12_000),
     })
     const receipt = await response.json()

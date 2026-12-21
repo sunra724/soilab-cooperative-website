@@ -5,7 +5,7 @@ import { handleContact } from '../lib/contact.ts'
 import { inquiryPrivacy } from '../lib/inquiry-privacy.mjs'
 
 const env = { CONTACT_RESEND_API_KEY: 'test-private-key', CONTACT_FROM_EMAIL: 'Website <contact@soilabcoop.kr>', CONTACT_TO_EMAIL: 'soilabcoop@gmail.com' }
-const valid = () => ({ name: '테스트 기관 담당자', email: 'reply@example.com', topic: '리빙랩 운영', message: '테스트용 문의 내용입니다. 외부로 발송하지 않습니다.', consent: true, consentVersion: inquiryPrivacy.version, website: '', submissionId: randomUUID() })
+const valid = () => ({ name: '테스트 기관 담당자', email: 'reply@example.com', topic: '리빙랩 기획·운영 의뢰', role: '시민 워크숍 진행', schedule: '미정', message: '테스트용 문의 내용입니다. 외부로 발송하지 않습니다.', consent: true, consentVersion: inquiryPrivacy.version, website: '', submissionId: randomUUID() })
 function request(body, extra = {}) {
   return new Request('https://www.soilabcoop.kr/api/contact', { method: 'POST', headers: { origin: 'https://www.soilabcoop.kr', 'content-type': 'application/json', ...extra }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 }
@@ -25,10 +25,33 @@ test('valid contact is accepted only after the mail provider returns a receipt; 
   assert.equal(sent[0].payload.reply_to, input.email)
   assert.equal(sent[0].payload.html, undefined)
   assert.ok(sent[0].payload.text.includes(input.message))
+  assert.ok(sent[0].payload.subject.includes(input.topic))
+  assert.ok(sent[0].payload.text.includes(input.role))
+  assert.ok(sent[0].payload.text.includes(input.schedule))
+  assert.ok(!sent[0].payload.text.includes('예상 사업 예산'))
   assert.ok(sent[0].payload.text.includes(inquiryPrivacy.version))
   assert.ok(sent[0].payload.text.includes(inquiryPrivacy.retention))
   assert.equal(response.headers.get('cache-control'), 'no-store')
   assert.ok(response.headers.get('x-robots-tag').includes('noindex'))
+})
+
+test('sales and incomplete requests are stopped before sending, without filtering legitimate words', async () => {
+  let calls = 0
+  const fetcher = async (_, options) => {
+    calls++
+    const { text } = JSON.parse(options.body)
+    assert.match(text, /주민 홍보 교육/)
+    assert.match(text, /예상 사업 예산: 협의/)
+    assert.match(text, /참고 사례: 참여 실험/)
+    return Response.json({ id: 'mock' })
+  }
+  for (const patch of [{topic:'자사 상품·서비스 판매 및 홍보'}, {topic:'제휴'}, {role:''}, {role:'  '}, {schedule:' '}, {budget:'x'.repeat(101)}]) {
+    assert.equal((await handleContact(request({ ...valid(), ...patch }), {env, fetcher})).status, 400)
+  }
+  assert.equal(calls, 0)
+  const input = {...valid(), message: '주민 홍보 교육을 의뢰합니다.', project: '참여 실험', budget:'협의'}
+  assert.equal((await handleContact(request(input), {env, fetcher})).status, 200)
+  assert.equal(calls, 1)
 })
 
 test('missing or stale consent wording never sends an inquiry under a different notice', async () => {
