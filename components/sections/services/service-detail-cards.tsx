@@ -54,10 +54,10 @@ export function ServiceDetailCards() {
               </div>
               {service.id === "livinglab" && (
                 <div className="mt-5 flex flex-wrap gap-x-7 gap-y-3 text-sm text-primary">
-                  <a href="https://lab.soilabcoop.kr/university" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                  <a href="https://lab.soilabcoop.kr/university?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=service_details" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
                     대학 현장 프로젝트 운영안<ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (새 창)</span>
                   </a>
-                  <a href="https://lab.soilabcoop.kr/cases" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                  <a href="https://lab.soilabcoop.kr/cases?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=service_details" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
                     수행 사례와 결과물 보기<ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (새 창)</span>
                   </a>
                 </div>
@@ -67,7 +67,7 @@ export function ServiceDetailCards() {
                   <a href="https://soilab-youth.kr/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
                     고립·은둔청년 지원 정보<ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (새 창)</span>
                   </a>
-                  <a href="https://lab.soilabcoop.kr/cases/youth-nest" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                  <a href="https://lab.soilabcoop.kr/cases/youth-nest?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=service_details" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
                     남구 청년 둥지(N.E.S.T) 사업 안내<ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (새 창)</span>
                   </a>
                 </div>

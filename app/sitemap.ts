@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: route === "/news" ? "weekly" : "monthly",
     priority: route === "" ? 1 : route === "/privacy" ? 0.2 : 0.8,
   }))
+  staticRoutes.push({ url: siteUrl + "/insights/living-lab-brief", lastModified: "2026-12-21" })
 
   const newsRoutes: MetadataRoute.Sitemap = [
     ...events.map((event) => ({

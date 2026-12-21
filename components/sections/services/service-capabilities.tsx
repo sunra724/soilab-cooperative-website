@@ -7,7 +7,7 @@ const capabilities = [
     description: "참여 주체의 역할과 의사결정 경로를 설계합니다. 현장의 제안이 누구에게 검토되고 어떻게 반영되는지 기록해 협의가 다음 행동으로 이어지게 합니다.",
     evidence: "시민 의견 · 검토 사유 · 반영 결과",
     label: "고양 스마트시티 운영 사례",
-    href: "https://lab.soilabcoop.kr/cases/goyang-smartcity",
+    href: "https://lab.soilabcoop.kr/cases/goyang-smartcity?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=capabilities",
   },
   {
     icon: Cpu,
@@ -15,7 +15,7 @@ const capabilities = [
     description: "AI 회의록, 워크시트 OCR, 교육 운영 시스템 등 직접 구축한 도구를 업무에 적용합니다. 기록 정리와 반복 업무를 줄이고, 담당자가 결과를 검토해 확정합니다.",
     evidence: "회의 기록 · 현장 자료 정리 · 운영 자동화",
     label: "운영 사례·공개 데모 보기",
-    href: "https://lab.soilabcoop.kr/ax",
+    href: "https://lab.soilabcoop.kr/ax?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=capabilities",
   },
   {
     icon: FolderCheck,
@@ -23,7 +23,7 @@ const capabilities = [
     description: "사업 목표에 맞는 지표와 수집할 자료를 함께 정합니다. 참여·설문·현장 기록을 결과보고와 연결하고 다음 사업의 개선 근거로 축적합니다.",
     evidence: "성과지표 · 근거자료 · 개선 과제",
     label: "성과 기록 방법론 보기",
-    href: "https://lab.soilabcoop.kr/methodology/evidence-loop",
+    href: "https://lab.soilabcoop.kr/methodology/evidence-loop?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=capabilities",
   },
 ]
 

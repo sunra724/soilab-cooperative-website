@@ -22,6 +22,10 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
       <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs text-muted-foreground"><span>01 &nbsp; 정책과 연구 읽기</span><span>02 &nbsp; 소이랩의 시선</span><span>03 &nbsp; 현장에서 해볼 질문</span></div>
     </div></section>
     <section className="mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:px-8" aria-labelledby="archive-title">
+      {!topic && <Link href="/insights/living-lab-brief" className="mb-10 block rounded-2xl border border-primary/15 bg-[#edf2ed] p-6 text-primary hover:underline">
+        <span className="text-sm font-semibold">사업 기획 칼럼 · 2026. 12. 21.</span>
+        <span className="mt-2 block break-keep font-serif text-2xl font-bold">리빙랩 제안요청서, 워크숍 횟수보다 먼저 정할 세 가지 →</span>
+      </Link>}
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold tracking-[0.16em] text-primary">THE WEEKLY ARCHIVE</p><h2 id="archive-title" className="mt-3 font-serif text-2xl font-semibold">차곡차곡 쌓이는 인사이트</h2></div><p className="text-xs text-muted-foreground">총 {shown.length}호</p></div>
       <nav aria-label="인사이트 주제" className="my-8 flex flex-wrap gap-2">{[{ id: "", label: "전체" }, ...insightCategories].map(category => <Link key={category.id} href={category.id ? `/insights?topic=${category.id}` : "/insights"} aria-current={(topic?.id ?? "") === category.id ? "page" : undefined} className={`rounded-full border px-4 py-2.5 text-sm transition-colors ${(topic?.id ?? "") === category.id ? "border-primary bg-primary text-white" : "border-border hover:border-primary"}`}>{category.label}</Link>)}</nav>
       {shown.length ? <div className={shown.length === 1 ? "max-w-3xl" : "grid gap-5 md:grid-cols-2 xl:grid-cols-3"}>{shown.map(issue => <IssueCard key={issue.id} issue={issue} />)}</div> : <div className="rounded-2xl border border-dashed border-border px-6 py-16 text-center"><h3 className="font-serif text-xl">{topic ? "이 주제의 발행본을 준비하고 있습니다." : "첫 번째 인사이트를 준비하고 있습니다."}</h3><p className="mt-3 text-sm text-muted-foreground">공식 자료를 바탕으로 정리한 발행본을 이곳에 차례로 게시합니다.</p></div>}

@@ -5,7 +5,7 @@ export type Story = { source: StorySource; title: string; description: string; u
 export const storySources = [
   { id: 'youth' as const, name: '청년', siteName: '소이랩 청년지원센터', origin: 'https://www.soilab-youth.kr', feed: 'https://www.soilab-youth.kr/feed.xml', href: 'https://www.soilab-youth.kr/series', description: '고립·은둔, 일과 회복, 지역에서 관계를 잇는 청년지원의 질문을 기록합니다.' },
   { id: 'care' as const, name: '돌봄', siteName: '돌봄리빙랩 아카이브', origin: 'https://care.soilabcoop.kr', feed: 'https://care.soilabcoop.kr/series/feed.xml', href: 'https://care.soilabcoop.kr/series', description: '돌봄노동과 지역의 돌봄 현장을 살피고, 정책·연구 근거와 연결합니다.' },
-  { id: 'lab' as const, name: '리빙랩·지역혁신', siteName: '소이랩 LAB', origin: 'https://lab.soilabcoop.kr', feed: 'https://lab.soilabcoop.kr/feed.xml', href: 'https://lab.soilabcoop.kr/series', description: '리빙랩의 방법, 지역사업의 설계와 운영, 현장에서 얻은 질문을 나눕니다.' },
+  { id: 'lab' as const, name: '리빙랩·지역혁신', siteName: '소이랩 LAB', origin: 'https://lab.soilabcoop.kr', feed: 'https://lab.soilabcoop.kr/feed.xml', href: 'https://lab.soilabcoop.kr/series?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=story_list', description: '리빙랩의 방법, 지역사업의 설계와 운영, 현장에서 얻은 질문을 나눕니다.' },
 ]
 
 const plainText = (html: string) => load(html).text().replace(/\s+/g, ' ').trim()
