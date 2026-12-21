@@ -34,7 +34,7 @@ export function ServicesCTA() {
               asChild
             >
               <a
-                href="https://lab.soilabcoop.kr/"
+                href="https://lab.soilabcoop.kr/?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=service_cta"
                 target="_blank"
                 rel="noopener noreferrer"
               >

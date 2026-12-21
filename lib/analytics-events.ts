@@ -39,5 +39,8 @@ export function linkInteraction(href: string, base: string, placement: string) {
   if (url.protocol === 'https:' && source && /^\/(series|research\/notes|press|stream)(\/|$)/.test(url.pathname) && /^\/[a-z0-9/-]+$/.test(url.pathname)) {
     return { name: 'select_content', params: { ...context, content_type: 'research_story', source, item_id: url.pathname } }
   }
+  if (url.origin === "https://lab.soilabcoop.kr" && url.searchParams.get("utm_campaign") === "lab_referral") {
+    return { name: "lab_referral_click", params: context }
+  }
   return null
 }

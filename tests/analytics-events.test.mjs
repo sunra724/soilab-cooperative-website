@@ -3,6 +3,14 @@ import test from 'node:test'
 import { linkInteraction } from '../lib/analytics-events.ts'
 
 const base='https://www.soilabcoop.kr'
+test('lab links keep case and story metrics separate and omit all query values', () => {
+  const query = '?utm_campaign=lab_referral&utm_content=home_services&other=private-example'
+  const click = path => linkInteraction('https://lab.soilabcoop.kr'+path+query,base,'main')
+  assert.deepEqual(click('/'), {name:'lab_referral_click',params:{placement:'main'}})
+  assert.equal(click('/cases/goyang-smartcity').name,'select_content')
+  assert.equal(click('/stream/resident-test').name,'select_content')
+  assert.equal(linkInteraction('https://lab.soilabcoop.kr.fake/'+query,base,'main'),null)
+})
 test('the policy radar link tracks its placement without forwarding URL parameters',()=>{
   const dest='https://radar.soilabcoop.kr'
   assert.deepEqual(linkInteraction(dest+'/?utm_source=site&email=private',base,'main'),

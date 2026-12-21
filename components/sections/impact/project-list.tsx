@@ -151,7 +151,7 @@ export function ProjectList() {
           </p>
           <Button className="mt-4" asChild>
             <a
-              href="https://lab.soilabcoop.kr/cases"
+              href="https://lab.soilabcoop.kr/cases?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=impact"
               target="_blank"
               rel="noopener noreferrer"
             >

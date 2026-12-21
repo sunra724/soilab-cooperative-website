@@ -30,7 +30,7 @@ export function HeroSection() {
             </Button>
           </div>
           <a
-            href="https://radar.soilabcoop.kr/?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=policy_radar_home"
+            href="https://radar.soilabcoop.kr/?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=policy_radar_home&utm_content=coop_hero"
             className="group mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md px-1 text-left text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2"
           >
             <CalendarDays aria-hidden="true" className="size-4 shrink-0" />

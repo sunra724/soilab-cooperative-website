@@ -55,7 +55,7 @@ export function ServicesSection() {
               )
             })}
           </div>
-          <a href="https://lab.soilabcoop.kr/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          <a href="https://lab.soilabcoop.kr/?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=home_services" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
             수행 사례·AI 활용 포트폴리오<ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> (새 창)</span>
           </a>
         </div>

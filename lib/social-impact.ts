@@ -2,7 +2,7 @@ export const socialImpactVision = {
   label: "SOILAB 2030 · AI Social Impact Lab",
   title: "기술의 가능성을 사회문제 해결의 성과로",
   description: "AI와 현장 중심의 사회혁신 방법론으로 지역사회의 문제를 발견하고, 해결 가능성을 검증하며, 그 경험을 함께 활용할 수 있는 사회적 자산으로 축적합니다.",
-  labUrl: "https://lab.soilabcoop.kr/methodology#social-impact",
+  labUrl: "https://lab.soilabcoop.kr/methodology?utm_source=www.soilabcoop.kr&utm_medium=referral&utm_campaign=lab_referral&utm_content=social_impact#social-impact",
 }
 
 export const impactJourney = [
